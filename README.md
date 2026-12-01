@@ -210,6 +210,3 @@ Las funciones críticas del backend están documentadas con comentarios **JSDoc*
 - `venderChance()`, `anular()` y `pagarPremio()` en `src/services/ticketService.js`
 - `resumen()` y `cerrar()` en `src/services/cajaService.js`
 
-## Autor
-
-Proyecto académico de documentación y transferencia de conocimiento.
