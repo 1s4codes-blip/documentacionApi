@@ -28,6 +28,15 @@ function generarAleatoria() {
   };
 }
 
+/**
+ * Valida y normaliza una jugada de Baloto, o genera una jugada aleatoria.
+ *
+ * @param {{ numeros?: number[], superbalota?: number, aleatoria?: boolean }} jugada
+ *   Jugada recibida en la petición. Si `aleatoria` es true se ignoran los demás campos.
+ * @returns {{ numeros: number[], superbalota: number }} Jugada validada con los números ordenados.
+ * @throws {AppError} 400 si no hay exactamente 5 números, si están fuera del rango 1-43,
+ *   si se repiten o si la superbalota está fuera del rango 1-16.
+ */
 function validarJugada(jugada) {
   if (jugada && jugada.aleatoria === true) return generarAleatoria();
 
@@ -47,6 +56,14 @@ function validarJugada(jugada) {
   return { numeros: [...numeros].sort((a, b) => a - b), superbalota };
 }
 
+/**
+ * Calcula el premio de una jugada de Baloto según los aciertos y la superbalota.
+ *
+ * @param {{ numeros: number[], superbalota: number }} jugada - Jugada validada.
+ * @param {{ numeros: number[], superbalota: number }} resultado - Resultado oficial del sorteo.
+ * @param {number} [acumulado=0] - Valor del acumulado vigente para el premio 5+1.
+ * @returns {number} Valor del premio en pesos, o 0 si la jugada no tiene premio.
+ */
 function calcularPremio(jugada, resultado, acumulado = 0) {
   const aciertos = jugada.numeros.filter((n) => resultado.numeros.includes(n)).length;
   const sb = jugada.superbalota === resultado.superbalota ? 1 : 0;

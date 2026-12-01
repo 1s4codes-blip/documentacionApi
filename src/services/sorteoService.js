@@ -44,6 +44,20 @@ function verificarVentaPermitida(sorteo, tipoEsperado) {
   }
 }
 
+/**
+ * Registra el resultado de un sorteo y liquida los tiquetes activos asociados.
+ *
+ * El formato del resultado depende del tipo de sorteo: cadena de 4 dígitos para
+ * CHANCE u objeto con números y superbalota para BALOTO. Tras registrarlo, el
+ * sorteo pasa a estado JUGADO y se calcula el premio de cada tiquete activo.
+ *
+ * @param {number|string} id - Identificador del sorteo.
+ * @param {string|{ numeros: number[], superbalota: number }} resultado - Resultado oficial.
+ * @returns {object} Sorteo actualizado con resultado, estado JUGADO y fecha de juego.
+ * @throws {AppError} 400 si el identificador o el resultado no son válidos.
+ * @throws {AppError} 404 si el sorteo no existe.
+ * @throws {AppError} 409 si el sorteo ya tiene resultado registrado.
+ */
 function registrarResultado(id, resultado) {
   const sorteo = obtener(id);
   if (sorteo.estado === 'JUGADO') throw new AppError('El sorteo ya tiene resultado', 409);

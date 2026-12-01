@@ -14,6 +14,16 @@ function permutaciones(numero) {
   return resultado;
 }
 
+/**
+ * Valida y normaliza una apuesta de Chance.
+ *
+ * @param {{ numero: string, modalidad?: 'DIRECTO'|'COMBINADO', valor: number }} apuesta
+ *   Apuesta recibida en la petición. La modalidad es DIRECTO por defecto.
+ * @returns {{ numero: string, cifras: number, modalidad: string, valor: number }}
+ *   Apuesta validada con la cantidad de cifras calculada.
+ * @throws {AppError} 400 si el número no tiene entre 1 y 4 dígitos, la modalidad es inválida,
+ *   el valor está fuera de los límites configurados o no es múltiplo de 100.
+ */
 function validarApuesta(apuesta) {
   const { numero, modalidad = 'DIRECTO', valor } = apuesta || {};
 
@@ -39,6 +49,18 @@ function validarApuesta(apuesta) {
   return { numero, cifras: numero.length, modalidad, valor };
 }
 
+/**
+ * Calcula el premio de una apuesta de Chance frente al resultado del sorteo.
+ *
+ * La comparación se hace contra las últimas cifras del resultado, según la
+ * cantidad de cifras de la apuesta. En modalidad COMBINADO el premio se divide
+ * entre el número de permutaciones posibles del número apostado.
+ *
+ * @param {{ numero: string, cifras: number, modalidad: string, valor: number }} apuesta
+ *   Apuesta previamente validada con {@link validarApuesta}.
+ * @param {string} resultado - Resultado del sorteo, cadena de 4 dígitos.
+ * @returns {number} Valor del premio en pesos, o 0 si la apuesta no ganó.
+ */
 function calcularPremio(apuesta, resultado) {
   const ganador = resultado.slice(-apuesta.cifras);
   const factor = TABLA_PAGOS[apuesta.cifras];

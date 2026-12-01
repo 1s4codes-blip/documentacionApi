@@ -17,6 +17,19 @@ function guardar(ticket) {
   return ticket;
 }
 
+/**
+ * Registra la venta de un tiquete de Chance.
+ *
+ * Verifica que el sorteo exista, sea de tipo CHANCE y esté abierto dentro de la
+ * ventana de ventas. Luego valida cada apuesta y calcula el total del tiquete.
+ *
+ * @param {{ id: number, rol: string }} vendedor - Usuario autenticado que realiza la venta.
+ * @param {{ sorteoId: number, apuestas: Array<object>, cliente?: string }} datos - Datos de la venta.
+ * @returns {object} Tiquete creado con código, apuestas validadas, total y estado ACTIVO.
+ * @throws {AppError} 400 si la cantidad de apuestas no está entre 1 y 5 o alguna apuesta es inválida.
+ * @throws {AppError} 404 si el sorteo no existe.
+ * @throws {AppError} 409 si el sorteo no es de tipo CHANCE, no está abierto o las ventas ya cerraron.
+ */
 function venderChance(vendedor, { sorteoId, apuestas, cliente }) {
   const sorteo = sorteos.obtener(sorteoId);
   sorteos.verificarVentaPermitida(sorteo, 'CHANCE');
@@ -88,6 +101,22 @@ function consultar(codigo) {
   };
 }
 
+/**
+ * Anula un tiquete activo si se cumplen las reglas de propiedad y tiempo.
+ *
+ * Un VENDEDOR solo puede anular sus propios tiquetes dentro de los minutos
+ * configurados en MINUTOS_ANULACION. Un ADMIN puede anular cualquier tiquete
+ * activo siempre que el sorteo aún no se haya jugado.
+ *
+ * @param {string} codigo - Código único del tiquete.
+ * @param {{ id: number, rol: string }} usuario - Usuario autenticado que solicita la anulación.
+ * @param {string} motivo - Motivo obligatorio de la anulación.
+ * @returns {object} Tiquete actualizado con estado ANULADO y datos de la anulación.
+ * @throws {AppError} 400 si no se indica el motivo.
+ * @throws {AppError} 403 si un VENDEDOR intenta anular un tiquete ajeno.
+ * @throws {AppError} 404 si el tiquete no existe.
+ * @throws {AppError} 409 si el tiquete no está activo, el sorteo ya se jugó o se superó el tiempo límite.
+ */
 function anular(codigo, usuario, motivo) {
   const ticket = buscar(codigo);
 
@@ -108,6 +137,21 @@ function anular(codigo, usuario, motivo) {
   return ticket;
 }
 
+/**
+ * Registra el pago del premio de un tiquete ganador.
+ *
+ * Solo se paga si el sorteo ya se jugó, el tiquete sigue activo, tiene premio y
+ * no ha superado los días de caducidad configurados. El pago se agrega al
+ * historial y el tiquete pasa a estado PAGADO.
+ *
+ * @param {string} codigo - Código único del tiquete.
+ * @param {{ id: number }} usuario - Vendedor autenticado que registra el pago.
+ * @returns {object} Pago registrado con ticketId, código, usuarioId, valor y fecha.
+ * @throws {AppError} 404 si el tiquete o su sorteo no existen.
+ * @throws {AppError} 409 si el sorteo no se ha jugado, el tiquete no está activo,
+ *   no tiene premio o ya fue pagado.
+ * @throws {AppError} 410 si el premio está caducado; en ese caso el tiquete pasa a CADUCADO.
+ */
 function pagarPremio(codigo, usuario) {
   const ticket = buscar(codigo);
   const sorteo = sorteos.obtener(ticket.sorteoId);

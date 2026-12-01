@@ -3,6 +3,15 @@ const { jwtSecret } = require('../config');
 const { buscarPorId } = require('../services/authService');
 const AppError = require('../utils/AppError');
 
+/**
+ * Middleware que valida el token JWT del encabezado Authorization y carga el usuario.
+ *
+ * @param {import('express').Request} req - Petición HTTP; debe incluir `Authorization: Bearer <token>`.
+ * @param {import('express').Response} res - Respuesta HTTP.
+ * @param {import('express').NextFunction} next - Siguiente middleware de la cadena.
+ * @returns {void} Continúa la cadena con `req.usuario` cargado.
+ * @throws {AppError} 401 si el token falta, es inválido, expiró o el usuario no existe o está inactivo.
+ */
 function autenticar(req, res, next) {
   const [esquema, token] = (req.headers.authorization || '').split(' ');
   if (esquema !== 'Bearer' || !token) return next(new AppError('Token requerido', 401));
